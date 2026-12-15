@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhD Country Explorer</title>
+<meta name="claude:search" content="An interactive country explorer for PhD admissions counselling. Pick one of ten study countries to see why students choose it, the step-by-step application and visa process, documents, fees and money, arrival checklist and sources. Blue and orange cards with a quick-compare table and filters by student goal, like a study-abroad country guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1328);--ink:light-dark(#121a2e,#e8ecf6);--soft:light-dark(#5a6478,#9aa6bf);--line:light-dark(#e3e7ef,#223052);--blue:#1d4fd7;--blue2:light-dark(#eaf0ff,#14224a);--or:#f47b20;--or2:light-dark(#fff1e6,#3a2412);--card:light-dark(#ffffff,#111c38);--good:light-dark(#0f7a4a,#5fd39b);--bad:light-dark(#b4361c,#ff8f70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+a{color:light-dark(var(--blue),#8fb0ff)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff;padding-block:28px 34px}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+header p{margin:8px 0 0;max-width:62ch;color:#dbe5ff}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+#q{flex:1 1 220px;max-width:340px;height:44px;border-radius:10px;border:0;padding:0 14px;font-size:16px;color:#121a2e;background:#fff}
+.chip{height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #ffffff66;background:transparent;color:#fff;cursor:pointer;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or)}
+</style>
+<header>
+ <div class="wrap">
+  <h1>PhD Country Explorer</h1>
+  <p>Pick a country to see why students go there, the full process, documents, money and visa, straight to the point.</p>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Search a country or topic" aria-label="Search countries">
+   <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+ </div>
+</header>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;padding-block:24px}
+.cc{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cc:hover{border-color:var(--blue)}
+.cc:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.cc[aria-current=true]{border-color:var(--or);box-shadow:0 0 0 2px var(--or)}
+.ct{display:flex;align-items:center;gap:10px}
+.code{background:var(--blue);color:#fff;font-weight:800;font-size:13px;border-radius:7px;padding:4px 7px}
+.ct h3{font-size:20px;font-weight:800}
+.tag{margin-left:auto;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--blue2);color:light-dark(var(--blue),#a9c0ff)}
+.tag.or{background:var(--or2);color:light-dark(#b2520a,#ffb27a)}
+.hook{font-size:14.5px;color:var(--soft);margin:0}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or)}
+.dm{font-size:13px;color:var(--soft);display:flex;justify-content:space-between}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px}
+.mini b{display:block;font-size:12px;color:var(--soft);font-weight:600}
+#none{display:none;padding:20px 0;color:var(--soft)}
+</style>
+<main class="wrap">
+ <div id="grid"></div>
+ <p id="none">No country matches. Clear the search or the filter.</p>
+</main>
+
+<style>
+#detail{background:var(--blue2);padding-block:28px 36px;scroll-margin-top:0}
+#detail[hidden]{display:none}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.dh h2{font-size:clamp(30px,4.5vw,44px);font-weight:800}
+.dh .x{margin-left:auto;height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+.lead{max-width:75ch;margin:10px 0 0;font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px;margin-top:18px}
+.fact{background:var(--card);border-radius:12px;padding:12px 14px}
+.fact b{display:block;font-size:12.5px;color:var(--soft);font-weight:600}
+.fact span{font-weight:700;font-size:15.5px}
+.tabs{display:flex;gap:6px;margin-top:22px;border-bottom:2px solid var(--line)}
+.tab{flex:none;height:44px;padding:0 14px;border:0;background:none;color:var(--soft);font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--or)}
+.pane{padding-top:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.box{background:var(--card);border-radius:14px;padding:18px}
+.box h3{font-size:18px;font-weight:800;margin-bottom:10px}
+.box ul{margin:0;padding-left:20px}
+.box li{margin:6px 0}
+.pro h3{color:var(--good)}.con h3{color:var(--bad)}
+.fit{margin-top:16px;background:var(--or);color:#fff;border-radius:14px;padding:14px 18px;font-weight:600}
+.fit b{font-weight:800}
+.route{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:18px}
+.route .box{border-top:4px solid var(--blue)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 46px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.steps li::after{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps b{display:block}
+.steps span{color:var(--soft);font-size:15px}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--soft);font-weight:700;background:light-dark(#f6f8fc,#0f1a36)}
+.amt{font-weight:800;white-space:nowrap}
+.note{font-size:13.5px;color:var(--soft);margin:10px 0 0}
+.team{display:inline-block;font-size:12px;font-weight:700;color:light-dark(#b2520a,#ffb27a);background:var(--or2);border-radius:6px;padding:1px 6px;margin-left:4px}
+.chk li{list-style:none;margin-left:-20px;padding-left:28px;position:relative}
+.chk li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border:2px solid var(--blue);border-radius:4px}
+</style>
+<section id="detail" hidden aria-live="polite">
+ <div class="wrap" id="dbody"></div>
+</section>
+
+<style>
+#cmp{padding-block:32px 48px}
+#cmp h2{font-size:clamp(26px,3.5vw,34px);font-weight:800}
+#cmp>div>p{color:var(--soft);margin:6px 0 16px}
+#cmp tr.go{cursor:pointer}
+#cmp tr.go:hover td{background:var(--blue2)}
+footer{border-top:1px solid var(--line);padding-block:18px;font-size:13.5px;color:var(--soft)}
+</style>
+<section id="cmp">
+ <div class="wrap">
+  <h2>Quick compare</h2>
+  <p>All ten countries side by side. Tap a row to open the country.</p>
+  <div class="scroll"><table class="stack" id="ctab"><thead><tr><th>Country</th><th>Length</th><th>Usual funding</th><th>Main visa fee</th><th>Stay after PhD</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Fees as of December 2026 and can change. The student pays every government and third-party fee directly.</p>
+ </div>
+</section>
+<footer><div class="wrap">LeapScholar PhD admissions. Your Leap PhD counsellor guides you through every step, from shortlist to visa and arrival.</div></footer>
+
+<script>
+{
+const C=[
+{id:"uk",code:"UK",name:"UK",goals:["fast","research"],
+hook:"Big-name universities, short PhD, 3 years to work after. Full funding for Indians is limited.",
+len:"3 to 4 years",fund:"Studentship (stipend + fee waiver)",visaFee:"GBP 558 + GBP 776/yr health",after:"3-year Graduate visa",
+lead:"UK PhDs are short and carry strong name value, with a 3-year Graduate visa after. The catch: the main government stipend (UKRI) covers fees only at the home rate, so every offer must include an international fee waiver.",
+facts:[["Length","3 to 4 years"],["Intake","Mostly October"],["Stipend (UKRI)","GBP 21,805/yr, GBP 23,805 in London"],["APS","Not needed"],["Extra check","ATAS for some STEM subjects"],["After PhD","Graduate visa, 3 years"]],
+pros:[["Professors and research","Oxford, Cambridge, Imperial, UCL, Edinburgh; strong name value everywhere"],["Speed","3 to 4 years, research from day one"],["Jobs after","Graduate visa lets PhD graduates work 3 years without a sponsor; London strong in finance, pharma, AI, consulting"],["Life","English-speaking, large Indian community, short flights home"]],
+cons:[["Funding","Most fully funded studentships are meant for UK students; international ones are competitive"],["Cost","Visa fee, yearly health surcharge, high rent in London"],["Short PhD","Less time to publish, so a strong research background is needed"]],
+fit:"Strong profiles with research experience who want a fast, big-name PhD, or students who can part-fund themselves.",
+routes:[["Funded studentship","Advertised project with a tax-free stipend. Search studentship sites and apply by the deadline."],["DTP / CDT","Doctoral training programmes run by groups of universities, often with industry. Some include a 3-month internship. One yearly round.",1],["Self-funded","Student writes their own research proposal, gets a professor's offer letter, then applies for central university scholarships. Find professors on faculty pages and email them.",1]],
+steps:[["Find the route","Search FindAPhD and jobs.ac.uk for studentships, or email professors from faculty pages (self-funded)"],["Take IELTS and prepare documents","Transcripts, CV, cover letter, research proposal (self-funded only), 2 academic references"],["Apply on the university's online PG portal","By each studentship deadline, many fall in the winter before an October start"],["Interview"],["Offer letter, then funding letter","Check the funding is open to international students and waives the international fee"],["ATAS (STEM subjects that need it)","Apply the day the offer arrives; free; at least 6 weeks, longer in summer. No CAS without it"],["CAS from the university, then TB test","TB certificate is required for Indian applicants"],["Student visa, biometrics, travel","Apply up to 6 months before the start"]],
+docs:["IELTS (score set by the university; some accept an English-medium degree)","Transcripts and degree certificates","Academic CV","Cover letter or personal statement","Research proposal (self-funded route)","2 academic references","For the visa: passport, CAS, ATAS (if needed), proof of funds or studentship letter, TB test certificate"],
+money:[["Student visa","GBP 558","From 8 April 2026"],["Immigration Health Surcharge","GBP 776 a year","For each year of the visa"],["Living costs to show (if not fully funded)","GBP 1,203/month outside London, GBP 1,570 in London","Up to 9 months, from 30 Nov 2026"],["ATAS","Free",""],["UKRI stipend","GBP 21,805/yr (GBP 23,805 London)","From Oct 2026; fees covered only at home rate"]],
+arrival:["Keep eVisa details, CAS and ATAS copies","Enrol and register with a GP (doctor) under the NHS","Open a UK bank account for the stipend","Find long-term housing"],
+src:[["UKRI: support for funded students","https://www.ukri.org/manage-your-award/support-for-ukri-funded-students/"],["University of Edinburgh: ATAS","https://www.ed.ac.uk/node/126475"],["UCL: ATAS","https://www.ucl.ac.uk/study/international/academic-technology-approval-scheme-atas"],["UCAS: student visas","https://www.ucas.com/student-visas-and-immigration-0"],["University of Bath: visa changes","https://www.bath.ac.uk/announcements/upcoming-changes-affecting-student-visa-applications/"],["Prodigy Finance: UK visa fees 2026","https://prodigyfinance.com/resources/blog/uk-student-visa-2026-new-fees-maintenance-requirements-and-dependant-rules/"],["University of Edinburgh: Graduate visa","https://registryservices.ed.ac.uk/immigration/working-in-the-uk/after-studies/graduate-visa"]]},
+
+{id:"germany",code:"DE",name:"Germany",goals:["earn","settle","budget"],
+hook:"Paid PhD jobs, great research institutes, no tuition. German needed for daily life.",
+len:"3 to 5 years",fund:"Job contract (salary) or scholarship",visaFee:"EUR 75",after:"18 months to find a job",
+lead:"Most German PhD students are paid employees. The first question for every student: is the funding a job contract or a scholarship? It decides the permit, APS and whether a blocked account is needed.",
+facts:[["Length","3 to 5 years"],["Intake","Rolling all year"],["Tuition","None (semester fee only)"],["Pay","Job: TV-L E13 at 65 to 75%; DAAD: EUR 1,400/month"],["APS","Only if the university asks (or Anabin)"],["After PhD","18-month job-search permit"]],
+pros:[["Research and facilities","Max Planck, Fraunhofer, Helmholtz, Leibniz institutes with very well-equipped labs; strong in engineering, physics, chemistry, materials"],["Money","Most PhDs are paid jobs with social security; almost no tuition"],["Industry links","Many PhDs run with companies, so moving to industry is easier"],["Settling","18 months to find a job; EU Blue Card needs EUR 50,700 (EUR 45,934.20 in STEM and shortage fields) in 2026, and can lead to permanent residence in 21 to 27 months"]],
+cons:[["Language","Labs use English, but daily life and many industry jobs need German"],["Paperwork","APS for some, blocked account without a job contract, slow offices"],["Part-time contracts","Many are 65 to 75%, so pay is lower in some fields"]],
+fit:"Engineering and science students who want to earn during the PhD and settle in Europe.",
+routes:[["Job funding (most common)","Apply to job listings (PhDGermany, EURAXESS, university pages) or email professors. A salaried contract with pension."],["Scholarship (e.g. DAAD)","Find a supervisor first, then apply to DAAD. Start 9 to 12 months before. Lower monthly cash and no pension.",1]],
+steps:[["Find the position","Job listings, or email professors with CV and published papers"],["Prepare documents","CV, transcripts (bachelor's and master's), cover letter, references from past professors, research proposal, English score (optional for many)"],["Apply and interview","Whole process usually takes 5 to 9 months"],["Sign the contract (job) or get the scholarship letter","Scholarship route: APS, then supervisor's letter, then DAAD, interview, scholarship letter"],["APS or Anabin check","Only if the university asks; start in parallel with applications"],["National D visa","Job contract: no blocked account. Scholarship: no blocked account if it pays at least EUR 992/month"],["Arrive, register locally (Anmeldung), get the residence permit"]],
+docs:["Academic CV with published papers","Bachelor's and master's transcripts and certificates","Cover / motivation letter","References from past professors","Research proposal (individual PhD and scholarships)","Supervision letter (scholarship route)","English score (optional for many posts)","APS certificate or written proof it is not needed"],
+money:[["National D visa","EUR 75","Paid in INR at the appointment, plus VFS charge"],["Residence permit in Germany","Up to EUR 100","Munich example"],["Blocked account","EUR 11,904/yr (EUR 992/month)","Only if not employed and scholarship is below this"],["APS (if required)","INR 18,000","Non-refundable"],["Job salary","65% E13 example: EUR 38,560 to 43,483 gross/yr","Tuebingen ad"],["DAAD scholarship","EUR 1,400/month","Tax-free, no pension"]],
+arrival:["Book temporary housing for the first 1 to 2 months","Register the address (Anmeldung) within 2 weeks","Open a German bank account","Activate health insurance (job) or buy it (scholarship)","HR onboarding: give tax ID and social security details","Book the residence permit appointment before the visa expires"],
+src:[["DAAD: finding a PhD position","https://www.daad.de/en/studying-in-germany/phd-studies-research/finding-a-phd-position/"],["APS India FAQ","https://aps-india.de/faqs/"],["Munich: residence permit for PhD students","https://stadt.muenchen.de/service/en-GB/info/residence-permit-phd-students/10424888/"],["Federal Foreign Office: blocked account","https://www.auswaertiges-amt.de/en/sperrkonto/388600"],["German missions in India: visa fee","https://india.diplo.de/in-en/service/2755482-2755482"],["Federal Employment Agency: EU Blue Card 2026","https://www.arbeitsagentur.de/vor-ort/zav/working-and-living-in-germany/iss-en/issue-03-2026/blue-card"],["GTAI: skilled employees","https://www.gtai.de/en/invest/investment-guide/residence-permit-for-skilled-employees-558346"]]},
+
+{id:"canada",code:"CA",name:"Canada",goals:["settle"],
+hook:"Best route to settle with family. Funded packages, fast PhD visa, tight stipends.",
+len:"4 to 6 years",fund:"Assistantships + scholarships",visaFee:"CAD 150 + CAD 85",after:"Work permit up to 3 years",
+lead:"Canada got easier for PhD students in 2026: no provincial letter (PAL) and 2-week processing for doctoral applicants. The supervisor decides the funded place, so outreach comes first.",
+facts:[["Length","4 to 6 years"],["Intake","Mainly September"],["Funding","TA / RA + scholarships"],["PAL letter","Not needed for PhD at public universities"],["Processing","2 weeks for doctoral applicants"],["After PhD","Work permit up to 3 years"]],
+pros:[["Professors and research","Toronto, UBC, McGill, Waterloo, Alberta; major AI hubs in Toronto and Montreal"],["Funding","Offers often come as a package of stipend, TA/RA work and tuition support"],["Easier visa","No PAL and fast processing for PhD students"],["Settling","Work permit up to 3 years and a path to permanent residence; the main reason Indian students pick Canada"]],
+cons:[["Tight stipends","Often barely covers rent in Toronto or Vancouver"],["Supervisor first","No supervisor, no admission"],["Length","Usually 4 to 6 years"],["Weather","Long, cold winters"]],
+fit:"Students who want to settle abroad long term, possibly with family.",
+routes:[["Supervisor-led admission","Email supervisors first, then apply to the PhD programme. The funding letter comes with the offer."]],
+steps:[["Email supervisors","9 to 12 months before; CV and a short research summary"],["Tests and documents","IELTS, GRE (optional for most), documents"],["Apply on the university portal","Often December to February for September"],["Interview"],["Offer and funding letter","Check yearly total, guaranteed years, TA/RA hours, tuition cover"],["Study permit","No PAL needed; 2-week processing for PhD applicants from outside Canada"],["Travel and arrival"]],
+docs:["Statement of intent","CV","2 to 3 references","Transcripts and degree certificates","IELTS","GRE if asked","Writing sample if asked","For the permit: letter of acceptance, proof of funds (funding letter counts), biometrics"],
+money:[["Study permit","CAD 150",""],["Biometrics","CAD 85",""],["Funds to show","CAD 23,448 first year + tuition + travel","Single applicant outside Quebec, from 1 Sep 2026"],["Quebec","CAQ needed first, higher funds",""]],
+arrival:["Check the study permit details at the border","Get a Social Insurance Number for TA/RA pay","Enrol in provincial or university health insurance","Open a Canadian bank account"],
+src:[["IRCC: 2026 allocations and PAL exemption","https://www.canada.ca/en/immigration-refugees-citizenship/news/notices/2026-provincial-territorial-allocations-under-international-student-cap.html"],["University of Waterloo: IRCC policies","https://uwaterloo.ca/international-experience/news/new-ircc-policies-graduate-students"],["SFU: new financial requirements","https://www.sfu.ca/students/isap/news/newsletters/new-financial-requirements-for-study-permit-application--effecti.html"],["IDP: Canada visa rules 2026","https://www.idp.com/blog/visa-rules-for-international-students-canada"]]},
+
+{id:"new-zealand",code:"NZ",name:"New Zealand",goals:["budget","settle"],
+hook:"Pays local tuition, unlimited work rights. Small system, fewer jobs.",
+len:"3 to 4 years",fund:"Domestic fees + uni scholarship",visaFee:"NZD 850",after:"Work visa up to 3 years",
+lead:"International PhD students living in New Zealand pay the same low tuition as local students. The rule is being reviewed for starts from 2028, so 2028 students should apply in 2027.",
+facts:[["Intake","No fixed intakes"],["Tuition","NZ$8,847.60/yr (Auckland 2026)"],["Stipend","Uni scholarship or supervisor-funded project"],["Work","Unlimited for PhD students"],["Visa time","About 4 to 8 weeks"],["After PhD","Post Study Work Visa up to 3 years"]],
+pros:[["Low cost","Same tuition as local students"],["Work freedom","Unlimited work rights during the PhD"],["Research areas","Agriculture, environment, earth and marine science"],["Life","Safe, calm, outdoor-friendly"]],
+cons:[["Small system","Only 8 universities, smaller labs and budgets"],["Fewer jobs","Small economy"],["Limited scholarships","And the low-fee rule may change from 2028"],["Distance","Far from India"]],
+fit:"Budget-conscious students in agriculture or environmental fields who want a calm life.",
+routes:[["Uni scholarship","Tax-free stipend for strong profiles, usually 8.0+ CGPA."],["Supervisor-funded project","A supervisor pays from a research grant.",1]],
+steps:[["Email professors","No fixed intakes, so start any time"],["English test"],["Research proposal and documents"],["Apply on the university portal"],["Interview"],["Offer and scholarship letter"],["Medical, X-ray and police certificate"],["Student visa","NZD 850, about 4 to 8 weeks"]],
+docs:["CV","Research proposal","Transcripts and degree certificates","English test score","References","Supervisor's agreement","For the visa: offer, tuition paid or scholarship letter, funds, insurance"],
+money:[["Student visa","NZD 850 (about INR 44,000 to 48,000)","NZD 750 for NZ government scholarships like Manaaki; no tourism levy for students"],["VFS passport handling","About INR 1,500 to 2,500","If the passport is submitted at VFS"],["Medical and chest X-ray","About INR 5,000 to 10,000","At an approved panel clinic"],["Police clearance certificate","INR 500","If staying over 24 months"],["Living funds to show","NZD 20,000 a year",""],["Tuition (domestic rate)","NZ$8,847.60/yr + about NZ$1,132.80 services fee","Auckland 2026; must live in NZ for the PhD"],["Post Study Work Visa","From NZD 1,670","After submitting the thesis"]],
+arrival:["Collect insurance and enrol at the university","Open a bank account; get an IRD (tax) number if working","Renew the visa before it ends if the PhD runs longer"],
+src:[["Immigration NZ: Fee Paying Student Visa (NZD 850)","https://www.immigration.govt.nz/visas/fee-paying-student-visa/"],["University of Auckland: doctoral fees","https://www.auckland.ac.nz/en/for/international-students/is-tuition-fees-and-costs/phd-fees.html"],["AUT: international PhD fees change","https://www.aut.ac.nz/courses/doctor-of-philosophy/international-phd-fees"],["Immigration NZ: student funds","https://immigration.govt.nz/process-to-apply/applying-for-a-visa/providing-evidence-and-documents-to-support-your-visa-application/student-fund-requirements/"],["Immigration NZ: Post Study Work Visa","https://www.immigration.govt.nz/new-zealand-visas/apply-for-a-visa/about-visa/post-study-work-visa"],["Immigration NZ: work after study","https://www.immigration.govt.nz/study/after-you-finish-your-study/staying-to-work-after-finishing-your-study"]]},
+
+{id:"uae",code:"AE",name:"UAE",goals:["earn","close"],
+hook:"Big stipends, close to home, easy visa. Few universities, mostly AI and engineering.",
+len:"3 to 4 years",fund:"Uni scholarship + stipend",visaFee:"Usually covered by the university",after:"Employer work visa",
+lead:"A small but well-funded option at a few research universities. Top scholarships cover tuition, a monthly stipend, housing, insurance and the visa, which the university arranges.",
+facts:[["Universities","Khalifa, MBZUAI (AI), NYU Abu Dhabi, UAE University"],["Main intake","August; deadlines Dec to Feb"],["Spring intake","Closes Aug to Sep (fewer seats)"],["Stipend","Khalifa top tier AED 10,000/month"],["Visa","Done by the university, 1 to 3 weeks"],["Full-time only","Student residence visa"]],
+pros:[["Money","Stipend plus housing, insurance, flights and visa fees at top scholarships"],["New facilities","Heavy government spending on new labs; MBZUAI is a fast-growing AI centre"],["Close to home","Short flight, huge Indian community, tax-free"],["Jobs after","Growing tech, AI and energy sector"]],
+cons:[["Few options","A handful of universities, mostly AI, engineering, energy"],["Name value","Smaller academic reputation outside a few fields"],["No easy PR","Staying depends on an employer's work visa"],["Heat","Very hot summers"]],
+fit:"AI and engineering students who want a strong stipend and to stay close to India.",
+routes:[["University scholarship","Apply directly on the university portal, or email (Khalifa University). Scholarship decided with admission."]],
+steps:[["Apply directly","On the university portal, or by email for Khalifa University"],["English test","GRE for borderline CGPA"],["Documents"],["Screening exam and interview"],["Degree attestation","State HRD (15 to 30 working days) or SDM Delhi (3 to 7 days), then MEA (2 to 5 days), then UAE embassy + MOFA (5 to 10 days). Usually only the master's degree is needed; never submit a laminated certificate"],["Offer and scholarship"],["Visa by the university","About 1 to 3 weeks"]],
+docs:["CV","Statement of purpose or research proposal","Transcripts and degree certificates (attested)","English test score","GRE (borderline CGPA)","References"],
+money:[["Khalifa stipend, top tier","AED 10,000/month + free housing",""],["Khalifa lower tier","75% tuition waiver + AED 2,000/month",""],["Visa fees","Covered by Khalifa for full-time international students",""],["Degree attestation, do-it-yourself","About INR 4,000 to 5,500 per document","State HRD + MEA + UAE embassy and MOFA"],["Degree attestation, through an agency","About INR 8,000 to 14,000 per document",""],["State HRD + university verification","INR 0 to 1,000 + INR 500 to 2,000","Varies by state and university"],["MEA attestation","Free + about INR 90 service charge","Via VFS / BLS / IVS"],["UAE embassy + MOFA","AED 150 + AED 150 (about INR 3,500 each)","Plus INR 300 to 1,500 VFS/courier"]],
+arrival:["Medical test and Emirates ID biometrics (university guides)","Move into university housing if offered","Open a UAE bank account for the stipend"],
+src:[["Khalifa University: PhD scholarship","https://www.ku.ac.ae/scholarship/phd-scholarship"],["Khalifa University: scholarships for internationals","https://ku.ac.ae/scholarships-postgraduate"]]},
+
+{id:"france",code:"FR",name:"France",goals:["earn"],
+hook:"Paid 3-year doctoral contract, strong maths and physics. French needed for daily life.",
+len:"3 years",fund:"Doctoral contract (salary)",visaFee:"EUR 99 + VFS about EUR 22",after:"Renew talent passport or switch for a job",
+lead:"Works like Germany: PhDs are posted on portals and come with a 3-year paid contract. The funding amount decides the visa: a contract leads to the researcher talent passport.",
+facts:[["Length","3 years"],["Intake","Autumn; topic rounds in spring"],["Pay","Min EUR 2,300 gross/month (2026)"],["Proposal","Not needed for posted topics"],["Visa","Talent passport, researcher (EUR 99)"],["Industry route","CIFRE"]],
+pros:[["Research","Maths, physics, AI, aerospace; CNRS, Inria, CEA labs"],["Paid PhD","3-year contract with salary, very low tuition"],["Industry route","CIFRE PhDs run with a company"],["Europe","Simple researcher visa once funded; Schengen travel"]],
+cons:[["Language","French needed for daily life and most jobs outside research"],["Competition","Funding goes to set topics through competitions"],["Paperwork","Slow offices; PhD must usually finish in 3 years"]],
+fit:"Maths, physics and engineering students open to learning French.",
+routes:[["Posted thesis topic","Doctoral contract through a doctoral school competition. No proposal needed."],["CIFRE (industry PhD)","A company hires the student and runs the thesis with a lab.",1]],
+steps:[["Find ads on portals","EURAXESS, ADUM, ABG, doctoral school pages; no proposal needed"],["Apply and interview"],["Hosting agreement from the institution","Convention d'accueil; also for CIFRE"],["Talent passport, researcher visa","Contract holders skip Campus France. Scholarship or self-funded students apply through Campus France India first, then a student visa"],["Travel, then validate the visa or get the residence card online (ANEF)"]],
+docs:["CV","Motivation letter for the topic","Transcripts and degree certificates","Master's thesis summary","Reference letters","English proof if asked","For the visa: signed hosting agreement, contract or funding letter, accommodation proof, health insurance"],
+money:[["Doctoral contract","Min EUR 2,300 gross/month","From 1 Jan 2026, 3 years"],["Talent passport threshold","About EUR 1,848 net/month","Below this: student visa route"],["Contract route: long-stay visa","EUR 99 (about INR 9,800)","No Campus France needed"],["Contract route: VFS service charge","About EUR 22 (about INR 2,200)","Plus optional courier/SMS. Total in India about INR 12,000"],["Contract route: first residence card (in France)","EUR 350 (EUR 300 tax + EUR 50 stamp)","From May 2026, within 2 months; EUR 300 if validating a 1-year VLS-TS. Some universities reimburse"],["Scholarship / self-funded: Campus France fee","INR 20,000","From Aug 2026; waived for Eiffel/Charpak"],["Scholarship / self-funded: student visa","EUR 50 (about INR 5,000)","Waived for Eiffel/Charpak"],["Scholarship / self-funded: VFS charge","About EUR 22 (about INR 2,200)","Total in India about INR 27,200"],["Scholarship / self-funded: VLS-TS validation (in France)","EUR 150","Within 3 months of arrival"]],
+arrival:["Validate the long-stay visa online","Register with social security through the employer","Open a French bank account","Apply for housing support (CAF) if eligible","Plan the permit renewal early"],
+src:[["France-Visas: visa fees","https://france-visas.gouv.fr/documents/d/france-visas/frais-de-visa-anglais"],["VFS Global France: fee brochure","https://www.vfsglobal.com/india/france/english/pdf/F-OPS-FEESBROCHUREVISA-EN.pdf"],["Campus France India: Etudes en France fees","https://www.inde.campusfrance.org/increase-in-etudes-en-france-fees"],["Universite Paris Cite: doctoral contract","https://u-paris.fr/doctorat/le-contrat-doctoral/"],["Universite de Lorraine: PhD visas","https://www.univ-lorraine.fr/welcome/visas-for-phd-students-and-researchers"],["Universite Paris 8: visa","https://www.univ-paris8.fr/-La-demande-de-Visa-"],["EU Immigration Portal: researcher in France","https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/researcher-france_en"],["Universite Paris-Saclay: residence permits","https://www.universite-paris-saclay.fr/vie-de-campus/accueil-des-publics-internationaux/venir-luniversite-paris-saclay/visa-et-titres-de-sejour/titres-de-sejour-pour-doctorants-chercheurs"]]},
+
+{id:"usa",code:"US",name:"USA",goals:["research"],
+hook:"Best professors, labs and funding, biggest job market. Long PhD, visa rules shifting.",
+len:"5 to 6 years",fund:"Tuition waiver + stipend",visaFee:"USD 185 + USD 350 SEVIS",after:"OPT, longer for STEM",
+lead:"The US runs on one yearly admissions cycle with December to January deadlines. Funding comes with the offer. It is the longest PhD and visa rules changed a lot in 2026, so set expectations early.",
+facts:[["Length","5 to 6 years"],["Deadlines","December to 15 January"],["Decision","By 15 April"],["Funding","Tuition waiver + stipend"],["Health","Usually covered by the university"],["Tests","IELTS/TOEFL; GRE optional for many"]],
+pros:[["Professors and research","The most top research universities and leading professors"],["Facilities and funding","Biggest research budgets, best labs; tuition waived plus a stipend"],["Flexibility","Coursework first, can choose or switch advisor"],["Jobs after","Biggest PhD job market; 20,000 extra H-1B places for US master's and PhD graduates"]],
+cons:[["Length and competition","5 to 6 years; top programmes very hard"],["Visa uncertainty","Rule ending open-ended stays, a proposed OPT fee, and a USD 100,000 H-1B fee that a court has stopped for now"],["Cost of living","High in big cities"]],
+fit:"Top profiles who want the strongest research name and accept a long PhD and some visa risk.",
+routes:[["Programme admission","Apply directly to the university department's PhD programme. Shortlist and email a few professors."]],
+steps:[["Tests and professor contact","Till October"],["Applications","December to January (deadlines till 15 Jan)"],["Interviews","Till March"],["Offers and decision","April (decide by 15 April)"],["Form I-20, SEVIS I-901 fee, MRV fee, DS-160, visa interview","Around July"],["Travel","August"]],
+docs:["Statement of purpose","CV","Transcripts","3 recommendation letters (LORs)","IELTS or TOEFL","GRE (optional for many)","For the visa: I-20, SEVIS receipt, DS-160, funding letter"],
+money:[["Visa (MRV) fee","USD 185",""],["SEVIS I-901","USD 350","F-1"],["Visa Integrity Fee","USD 250","In US law; not collected in India as of Oct 2026. Check before the appointment"],["Application fees","Per programme","Paid by the student; some waive"]],
+arrival:["Check in at the international office","Enrol in the university health plan","Get a Social Security Number for the stipend","Open a US bank account","Keep I-20 and passport valid"],
+src:[["UC Berkeley: end of duration of status","https://internationaloffice.berkeley.edu/node/549"],["UW-Milwaukee: injunction","https://uwm.edu/cie/?p=11076"],["Maven Consulting: F-1 costs","https://www.mavenconsultingservices.com/?p=78160"],["ApplyBoard: post-graduation work","https://assist.applyboard.com/hc/en-us/articles/31858624430221"],["American Immigration Council: OPT fee proposal","https://www.americanimmigrationcouncil.org/blog/trump-stem-opt-fee-post-graduate-international-students/"],["HSF Kramer: H-1B fee ruling","https://www.hsfkramer.com/insights/2026-08/recent-developments-in-us-immigration-law"]]},
+
+{id:"australia",code:"AU",name:"Australia",goals:["fast","settle"],
+hook:"3 to 4 years, scholarships cover tuition and stipend. Very competitive, high visa fee.",
+len:"3 to 4 years",fund:"RTP stipend scholarship",visaFee:"AUD 2,500",after:"485 graduate visa",
+lead:"An Australian PhD needs two wins: a supervisor's backing and a stipend scholarship from the university's round. Rounds close early, so plan a year ahead.",
+facts:[["Length","3 to 4 years"],["Stipend (RTP base)","AUD 34,315/yr (2026)"],["Sydney example","AUD 42,754 + tuition + OSHC"],["Visa","Subclass 500, AUD 2,500"],["Funds to show","AUD 29,710/yr"],["After PhD","Subclass 485"]],
+pros:[["Research","Group of Eight universities; medicine, mining, environment, agriculture"],["Speed","3 to 4 years, research-only"],["Funding","RTP scholarships cover tuition and a stipend"],["Settling","Post-study visa, skilled worker demand, big Indian community"]],
+cons:[["Competition","International scholarships are very competitive"],["Cost","High visa fee, rent and tuition without a scholarship"],["Academic jobs","Limited; most move to industry"]],
+fit:"Students with strong grades or publications who want to settle.",
+routes:[["Stipend scholarship","Supervisor first, then apply for the degree and the scholarship together by the round deadline."]],
+steps:[["Find a supervisor","Email with documents and a 1-page research idea summary"],["English test"],["Research proposal"],["Transcripts with grade scale, 2 academic referee reports"],["Get the supervisor's agreement"],["Apply on the university portal","Degree and scholarship together"],["Interview"],["Offer letter and scholarship letter"],["Health insurance (OSHC) and CoE"],["Medical, Genuine Student statement, financial proof, then visa"]],
+docs:["CV","1-page research idea summary (for supervisors)","Research proposal","Transcripts and grading scale","2 academic referee reports","English test (IELTS/PTE)","Publications if any","For the visa: eCoE, scholarship letter or funds, GS statement, OSHC"],
+money:[["Student visa (500)","AUD 2,500","From 1 Jul 2026"],["Funds to show","AUD 29,710 for 12 months","Scholarship letter counts"],["RTP stipend","AUD 34,315/yr base (2026)","Sydney pays AUD 42,754"],["Graduate visa (485)","AUD 5,750","Stay length depends on the case"]],
+arrival:["Enrol and start on time (visa condition)","Get a Tax File Number","Open a bank account; claim relocation allowance if offered","Find long-term housing"],
+src:[["IDP: visa fee increases","https://www.idp.com/australia/study-to-migrate/australian-visa-fee-increases/"],["IDP: student visa 500","https://www.idp.com/australia/study-to-migrate/student-visa-500"],["IDP: graduate visa 485","https://www.idp.com/australia/study-to-migrate/temporary-graduate-visa-485/"],["University of Sydney: RTP","https://www.sydney.edu.au/scholarships/australian-government-research-training-program/rtp-international.html"],["Department of Education: RTP rates","https://www.education.gov.au/ar/node/8932"]]},
+
+{id:"netherlands",code:"NL",name:"Netherlands",goals:["earn"],
+hook:"Paid as an employee, English everywhere. Few positions, housing is hard.",
+len:"4 years",fund:"Employee salary",visaFee:"About EUR 254, usually paid by uni",after:"1-year orientation year",
+lead:"A Dutch PhD is a 4-year job on an advertised vacancy. Once hired, the university files the visa and permit. No APS, no blocked account, no research proposal for vacancies.",
+facts:[["Length","4 years"],["Where","AcademicTransfer + uni pages"],["Pay","EUR 3,204 to 4,051 gross/month"],["Interviews","Usually 2 rounds"],["Visa","Sponsored by uni, 2 to 6 weeks"],["APS / blocked account","None"]],
+pros:[["Research","TU Delft, Eindhoven, Wageningen, Amsterdam, Utrecht; engineering, water, agriculture, food"],["Paid as an employee","Full salary, pension and benefits"],["English everywhere","Daily life and work without Dutch"],["Jobs after","1-year orientation permit and a fast skilled-migrant route"]],
+cons:[["Few positions","Each vacancy gets many applicants"],["Housing","Serious shortage"],["Fixed projects","Less freedom to pick the topic"]],
+fit:"Strong students in engineering, water, agriculture or food fields with open vacancies.",
+routes:[["Employee contract (most common)","Apply on AcademicTransfer. First contract usually 12 months, then extended to 4 years after a go/no-go review."],["Scholarship (less common)","Email professors. Scholarship must meet the IND amount (about EUR 1,650 to 1,770 a month) or the student deposits the shortfall. Student buys health insurance.",1]],
+steps:[["Apply on AcademicTransfer","CV, cover letter, transcripts, references; no research proposal"],["2 rounds of interview","Prepare a 10-minute thesis talk"],["Contract signed","First contract about 12 months, extended after the go/no-go review"],["University sponsors the visa","Approved in about 2 to 6 weeks"],["Collect MVV at the embassy, travel, collect residence card"]],
+docs:["Academic CV (2 pages)","Cover / motivation letter","Transcripts and degree certificates","2 to 3 references","Writing sample if asked","English proof as the vacancy states","For the permit: passport, antecedents certificate, degree, contract or scholarship letter"],
+money:[["Employee salary","EUR 3,204 to 4,051 gross/month","2026, plus 8% holiday pay and year-end bonus"],["IND permit fee","About EUR 254","Usually paid by uni; to confirm"],["Scholarship route funds","About EUR 1,650 to 1,770/month","Or deposit the shortfall"]],
+arrival:["Collect the residence card from the IND","Register at the municipality, get a BSN","Take Dutch basic health insurance","Open a Dutch bank account","Find housing early"],
+src:[["IND: researcher permit","https://ind.nl/en/residence-permits/work/residence-permit-researcher-directive-eu-2016801"],["EU Immigration Portal: Netherlands","https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/researcher-netherlands_en"],["Wageningen: visa for PhD","https://www.wur.nl/en/education/phd-programme/visa-and-residence-permit"],["University of Groningen: scholarship vs employee","https://rug.nl/education/phd-programmes/phd-scholarship-programme/about/faqs-start?lang=en"],["Salaristabel: PhD salary 2026","https://salaristabel.nl/salaris/promovendus"],["Business.gov.nl: orientation year","https://business.gov.nl/coming-to-the-netherlands/permits-and-visa/orientation-visa-for-highly-educated-persons/"]]},
+
+{id:"sweden",code:"SE",name:"Sweden",goals:["earn","settle"],
+hook:"Salaried PhD, permanent residence after 4 years plus a job. Few openings.",
+len:"4 years",fund:"Salary",visaFee:"SEK 1,500",after:"PR after 4 years + job",
+lead:"Like the Netherlands: a Swedish PhD is a salaried job on an advertised vacancy, with a clear route to permanent residence after.",
+facts:[["Length","4 years"],["Deadlines","Feb to April and Sep to Nov"],["Pay","From SEK 34,000/month (Uppsala)"],["Permit","Doctoral studies or research"],["Fee","SEK 1,500"],["After PhD","PR after 4 years + job"]],
+pros:[["Pay","Salaried PhD"],["Life","Good work-life balance"],["Research","Sustainability, life sciences, engineering (KTH, Karolinska, Lund, Chalmers)"],["Settling","Permanent residence after 4 years plus a job"]],
+cons:[["Few positions","Small number of vacancies"],["Language","Swedish needed for many jobs outside research"],["Weather","Long dark winters"]],
+fit:"Students set on Scandinavia who are fine with few openings and long winters.",
+routes:[["Advertised job","Apply to doctoral student vacancies (most universities use Varbi)."]],
+steps:[["Find job ads","Main deadlines Feb to April and Sep to Nov"],["Documents plus master's thesis"],["English test"],["Interview"],["Swedish residence permit","Online; travel only after it is granted"]],
+docs:["CV","Cover letter","Transcripts and degree certificates","Master's thesis","2 to 3 references","English test","For the permit: admission decision and university certificate, employment certificate"],
+money:[["Residence permit","SEK 1,500","Adults"],["Salary","From SEK 34,000/month","Uppsala, from 1 Oct 2026"]],
+arrival:["Register with the Tax Agency for a personal number","Collect the permit card","Open a bank account","Find housing early"],
+src:[["Migrationsverket: doctoral studies permit","https://migrationsverket.se/English/Private-individuals/Studying-in-Sweden/Higher-education/Residence-permit-for-doctoral-studies.html"],["Migrationsverket: fee","https://www.migrationsverket.se/en/you-want-to-apply/study/doctoral-studies/flikar/apply.html"],["Migrationsverket: permanent residence","https://migrationsverket.se/English/Private-individuals/Studying-in-Sweden/Permanent-residence-permits-for-doctoral-students.html"],["Saco-S Uppsala: salary","https://www.saco.fackorg.uu.se/w/sa/en/laws-and-agreements/salary-agreement-doctoral-students"]]}
+];
+
+const G=[["earn","Earn during PhD"],["settle","Settle abroad"],["fast","Fast PhD"],["research","Top research name"],["budget","Low budget"],["close","Close to home"]];
+const T=[["over","Why go"],["steps","Process"],["docs","Documents"],["money","Money"],["arrive","After arrival"],["more","Useful links"]];
+const $=s=>document.querySelector(s);
+const team=s=>s;
+let goal=null,cur=null,tab="over";
+
+$("#chips").innerHTML=G.map(([k,l])=>`<button class="chip" id="g-${k}" data-g="${k}" aria-pressed="false">${l}</button>`).join("");
+
+function card(c){
+ return `<button class="cc" data-id="${c.id}" aria-current="${cur===c.id}"><div class="ct"><span class="code">${c.code}</span><h3>${c.name}</h3></div><p class="hook">${c.hook}</p><div class="mini"><div><b>Length</b>${c.len}</div><div><b>Funding</b>${c.fund}</div><div><b>After PhD</b>${c.after}</div></div></button>`;
+}
+function grid(){
+ const q=$("#q").value.trim().toLowerCase();
+ const list=C.filter(c=>(!goal||c.goals.includes(goal))&&(!q||JSON.stringify(c).toLowerCase().includes(q)));
+ $("#grid").innerHTML=list.map(card).join("");
+ $("#none").style.display=list.length?"none":"block";
+}
+function li(a){return a.map(([h,t])=>`<li><b>${h}:</b> ${t}</li>`).join("")}
+function pane(c){
+ if(tab==="over")return `<div class="two"><div class="box pro"><h3>Why students pick ${c.name}</h3><ul>${li(c.pros)}</ul></div><div class="box con"><h3>What holds them back</h3><ul>${li(c.cons)}</ul></div></div><div class="fit"><b>Best for:</b> ${c.fit}</div>`;
+ if(tab==="steps")return `<div class="route">${c.routes.map(([h,t])=>`<div class="box"><h3>${h}</h3>${team(t)}</div>`).join("")}</div><div class="box"><h3>Step by step</h3><ol class="steps">${c.steps.map(([h,t])=>`<li><b>${h}</b>${t?`<span>${team(t)}</span>`:""}</li>`).join("")}</ol></div>`;
+ if(tab==="docs")return `<div class="box"><h3>Documents to prepare</h3><ul class="chk">${c.docs.map(d=>`<li>${d}</li>`).join("")}</ul><p class="note">You write every document; your Leap PhD counsellor reviews each one.</p></div>`;
+ if(tab==="money")return `<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Amount</th><th>Note</th></tr></thead><tbody>${c.money.map(([a,b,n])=>`<tr><td>${a}</td><td class="amt">${team(b)}</td><td>${n}</td></tr>`).join("")}</tbody></table></div><p class="note">Government and third-party fees are paid directly by the student. Fees can change; check before paying.</p>`;
+ if(tab==="arrive")return `<div class="box"><h3>First weeks after landing</h3><ul class="chk">${c.arrival.map(d=>`<li>${d}</li>`).join("")}</ul></div>`;
+ return `<div class="two"><div class="box"><h3>Official and useful pages</h3><ul>${c.src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join("")}</ul></div></div>`;
+}
+function detail(){
+ const c=C.find(x=>x.id===cur);
+ if(!c){$("#detail").hidden=true;return}
+ $("#detail").hidden=false;
+ $("#dbody").innerHTML=`<div class="dh"><span class="code">${c.code}</span><h2>${c.name}</h2><button class="x" id="close">Back to all countries</button></div><p class="lead">${c.lead}</p><div class="facts">${c.facts.map(([b,s])=>`<div class="fact"><b>${b}</b><span>${s}</span></div>`).join("")}</div><div class="tabs scroll" role="tablist">${T.map(([k,l])=>`<button class="tab" role="tab" id="t-${k}" data-t="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div><div class="pane" role="tabpanel">${pane(c)}</div>`;
+}
+function show(id,scroll){
+ cur=C.some(c=>c.id===id)?id:null;
+ grid();detail();
+ if(cur&&scroll)$("#detail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function go(id){tab="over";if(location.hash.slice(1)===id)show(id,true);else location.hash=id}
+
+$("#grid").addEventListener("click",e=>{const b=e.target.closest(".cc");if(b)go(b.dataset.id)});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;goal=goal===b.dataset.g?null:b.dataset.g;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===goal));grid()});
+$("#q").addEventListener("input",grid);
+$("#dbody").addEventListener("click",e=>{
+ const t=e.target.closest(".tab");if(t){tab=t.dataset.t;detail();$("#t-"+tab).focus();return}
+ if(e.target.closest("#close")){history.replaceState(null,"",location.pathname+location.search);show(null);window.scrollTo({top:0,behavior:"smooth"})}
+});
+$("#ctab tbody").innerHTML=C.map(c=>`<tr class="go" data-id="${c.id}" tabindex="0"><td><b>${c.name}</b></td><td>${c.len}</td><td>${c.fund}</td><td>${c.visaFee}</td><td>${c.after}</td></tr>`).join("");
+$("#ctab").addEventListener("click",e=>{const r=e.target.closest("tr.go");if(r)go(r.dataset.id)});
+$("#ctab").addEventListener("keydown",e=>{const r=e.target.closest("tr.go");if(r&&e.key==="Enter")go(r.dataset.id)});
+window.addEventListener("hashchange",()=>show(location.hash.slice(1),true));
+show(location.hash.slice(1),false);
+}
+</script>
+</body>
+</html>
